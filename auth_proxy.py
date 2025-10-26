@@ -46,15 +46,20 @@ class SpotifyAuthHandler(http.server.BaseHTTPRequestHandler):
         elif path == '/callback':
             self.handle_callback(parsed_path)
         
+        # Set token endpoint
+        elif path == '/set_token':
+            self.handle_set_token()
+        
         # API Key endpoint - catch all paths
         else:
             if stored_token:
                 print(f"[RESPONSE] Sending token to Terraform (GET)")
                 self.send_response(200)
-                self.send_header('Content-type', 'text/plain')
+                self.send_header('Content-type', 'application/json')
                 self.send_header('Access-Control-Allow-Origin', '*')
                 self.end_headers()
-                self.wfile.write(stored_token.encode())
+                token_response = json.dumps({"access_token": stored_token})
+                self.wfile.write(token_response.encode())
             else:
                 print(f"[ERROR] No token available")
                 self.send_response(400)
@@ -87,10 +92,11 @@ class SpotifyAuthHandler(http.server.BaseHTTPRequestHandler):
         if stored_token:
             print(f"[RESPONSE] Sending token to Terraform")
             self.send_response(200)
-            self.send_header('Content-type', 'text/plain')
+            self.send_header('Content-type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
-            self.wfile.write(stored_token.encode())
+            token_response = json.dumps({"access_token": stored_token})
+            self.wfile.write(token_response.encode())
         else:
             print(f"[ERROR] No token available for Terraform")
             self.send_response(400)
@@ -148,6 +154,38 @@ class SpotifyAuthHandler(http.server.BaseHTTPRequestHandler):
         except Exception as e:
             print(f"[ERROR] Token exchange failed: {str(e)}")
             self.send_error_page(f"Token exchange failed: {str(e)}")
+    
+    def handle_set_token(self):
+        """Handle setting token via POST request"""
+        global stored_token
+        
+        # Read the request body
+        content_length = int(self.headers.get('Content-Length', 0))
+        body = self.rfile.read(content_length) if content_length > 0 else b''
+        
+        if body:
+            # Try to parse as form data
+            try:
+                from urllib.parse import parse_qs
+                params = parse_qs(body.decode('utf-8'))
+                if 'token' in params:
+                    stored_token = params['token'][0]
+                    print(f"[SUCCESS] Token set via /set_token endpoint")
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.end_headers()
+                    response = json.dumps({"status": "success", "message": "Token set successfully"})
+                    self.wfile.write(response.encode())
+                    return
+            except Exception as e:
+                print(f"[ERROR] Failed to parse token: {e}")
+        
+        # If we get here, there was an error
+        self.send_response(400)
+        self.send_header('Content-type', 'application/json')
+        self.end_headers()
+        error_response = json.dumps({"error": "Invalid token data"})
+        self.wfile.write(error_response.encode())
     
     def exchange_code_for_token(self, auth_code):
         """Exchange authorization code for access token"""

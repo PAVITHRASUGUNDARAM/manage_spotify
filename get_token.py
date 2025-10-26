@@ -38,7 +38,7 @@ class CallbackHandler(http.server.SimpleHTTPRequestHandler):
             <html>
             <head><title>Success!</title></head>
             <body style="font-family: Arial; text-align: center; padding: 50px; background: #1DB954;">
-                <h1 style="color: white;">✅ Authorization Successful!</h1>
+                <h1 style="color: white;">Authorization Successful!</h1>
                 <p style="color: white; font-size: 18px;">You can close this window and return to your terminal.</p>
             </body>
             </html>
@@ -55,12 +55,12 @@ def get_token():
     global auth_code
     
     print("=" * 70)
-    print("🎵 Spotify Token Generator for Terraform")
+    print("Spotify Token Generator for Terraform")
     print("=" * 70)
     
     # Validate configuration
     if CLIENT_ID == "your_client_id_here" or CLIENT_SECRET == "your_client_secret_here":
-        print("\n❌ ERROR: Please update CLIENT_ID and CLIENT_SECRET in the script!")
+        print("\nERROR: Please update CLIENT_ID and CLIENT_SECRET in the script!")
         print("Get them from: https://developer.spotify.com/dashboard")
         return
     
@@ -72,7 +72,7 @@ def get_token():
     server_thread = threading.Thread(target=server.serve_forever)
     server_thread.daemon = True
     server_thread.start()
-    print(f"✅ Server running at {REDIRECT_URI}")
+    print(f"Server running at {REDIRECT_URI}")
     
     # Build authorization URL
     scopes = "playlist-modify-public playlist-modify-private playlist-read-private"
@@ -89,7 +89,7 @@ def get_token():
     print(f"If browser doesn't open, visit:\n{auth_url}\n")
     webbrowser.open(auth_url)
     
-    print("⏳ Waiting for you to authorize the app...")
+    print("Waiting for you to authorize the app...")
     
     # Wait for callback
     import time
@@ -102,10 +102,10 @@ def get_token():
     server.shutdown()
     
     if auth_code is None:
-        print("\n❌ Timeout! Authorization not completed.")
+        print("\nTimeout! Authorization not completed.")
         return
     
-    print("✅ Authorization code received!")
+    print("Authorization code received!")
     
     # Exchange code for token
     print("\n[3/4] Exchanging code for access token...")
@@ -132,20 +132,20 @@ def get_token():
         access_token = token_data['access_token']
         expires_in = token_data.get('expires_in', 3600)
         
-        print("\n[4/4] SUCCESS! 🎉")
+        print("\n[4/4] SUCCESS!")
         print("\n" + "=" * 70)
         print("YOUR SPOTIFY API TOKEN:")
         print("=" * 70)
         print(access_token)
         print("=" * 70)
         
-        print(f"\nℹ️  Token valid for: {expires_in // 60} minutes")
-        print("\n📝 Copy this into your terraform.tfvars file:")
+        print(f"\nToken valid for: {expires_in // 60} minutes")
+        print("\nCopy this into your terraform.tfvars file:")
         print(f'\nspotify_api_key = "{access_token}"\n')
         print("=" * 70)
         
     except Exception as e:
-        print(f"\n❌ Error: {e}")
+        print(f"\nError: {e}")
         if hasattr(e, 'response'):
             print(f"Details: {e.response.text}")
 
@@ -153,7 +153,7 @@ if __name__ == "__main__":
     try:
         import requests
     except ImportError:
-        print("❌ Error: 'requests' library required")
+        print("Error: 'requests' library required")
         print("Install with: pip install requests")
         exit(1)
     
