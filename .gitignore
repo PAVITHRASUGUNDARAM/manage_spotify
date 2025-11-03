@@ -1,18 +1,35 @@
 # Terraform files
-.terraform/
 *.tfstate
 *.tfstate.*
+.terraform/
 .terraform.lock.hcl
-
-# Sensitive data
-terraform.tfvars
 *.tfvars
+*.tfplan
 
-# Crash logs
-crash.log
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log

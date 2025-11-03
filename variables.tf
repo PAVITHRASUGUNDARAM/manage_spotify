@@ -25,3 +25,6 @@ variable "spotify_api_key" {
   type        = string
   sensitive   = true
 }
+
+# Note: auth_server is hardcoded to http://localhost:8080 in main.tf
+# This matches the Docker port mapping

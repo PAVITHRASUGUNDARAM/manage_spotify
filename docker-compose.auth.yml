@@ -1,0 +1,12 @@
+services:
+  spotify-auth:
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    container_name: spotify-auth
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    restart: unless-stopped
+

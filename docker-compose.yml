@@ -1,0 +1,40 @@
+services:
+  # Spotify Auth Server - Required for OAuth flow
+  spotify-auth:
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    container_name: spotify-auth
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    restart: unless-stopped
+
+  # Terraform service (optional - for running Terraform in Docker)
+  terraform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spotify-terraform:latest
+    container_name: spotify-terraform
+    volumes:
+      - .:/app
+      - terraform-cache:/root/.terraform
+    working_dir: /app
+    environment:
+      - TF_VAR_spotify_api_key=${SPOTIFY_API_KEY}
+      - TF_VAR_auth_server=http://host.docker.internal:8080
+    command: terraform version
+    networks:
+      - terraform-network
+    depends_on:
+      - spotify-auth
+
+volumes:
+  terraform-cache:
+
+networks:
+  terraform-network:
+    driver: bridge
+
